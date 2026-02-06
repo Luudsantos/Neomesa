@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro - Rodízio Japonês</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #2c2c2c;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        /* Botão de comandas no topo */
+        .link-comandas {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: transparent;
+            color: #cd5a13;
+            border: 2px solid #cd5a13;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .link-comandas:hover {
+            background-color: #cd5a13;
+            color: white;
+            box-shadow: 0 0 10px rgba(205, 90, 19, 0.7);
+        }
+
+        .cadastro-container {
+            background-color: #444;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.7);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .cadastro-container h2 {
+            margin-bottom: 20px;
+            color: #cd5a13;
+        }
+
+        .cadastro-container input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .cadastro-container input[type="text"],
+        .cadastro-container input[type="tel"],
+        .cadastro-container input[type="number"] {
+            background-color: #eee;
+            color: black;
+        }
+
+        .cadastro-container button {
+            width: 100%;
+            padding: 12px;
+            background-color: #cd5a13;
+            border: none;
+            color: white;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .cadastro-container button:hover {
+            background-color: #d81b60;
+        }
+
+        .logo {
+            max-width: 120px;
+            margin-bottom: 20px;
+        }
+
+        .erro {
+            color: red;
+            font-size: 14px;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        @media (max-width: 400px) {
+            .cadastro-container {
+                padding: 20px;
+                max-width: 90%;
+            }
+
+            .link-comandas {
+                top: 10px;
+                right: 10px;
+                padding: 6px 12px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Botão de Comandas no topo -->
+    <a href="comandas.html" class="link-comandas">📋 Ver Comandas</a>
+
+    <div class="cadastro-container">
+        <img src="imagens/logo.png" alt="Logo do Restaurante" class="logo">
+        <h2>Bem-vindo ao Rodízio Okami 🍣</h2>
+        <div class="erro" id="erro-msg">Preencha todos os campos corretamente.</div>
+        <input type="text" id="nome" placeholder="Digite seu nome completo">
+        <input type="number" id="mesa" placeholder="Número da mesa">
+        <input type="tel" id="telefone" placeholder="Telefone para contato (WhatsApp)">
+        <button onclick="validarCadastro()">Entrar</button>
+    </div>
+
+<script>
+        function validarCadastro() {
+            const nome = document.getElementById('nome').value.trim();
+            const mesa = document.getElementById('mesa').value.trim();
+            const telefone = document.getElementById('telefone').value.trim();
+            const erroMsg = document.getElementById('erro-msg');
+
+            // 1. Validação Visual
+            if (nome === "" || mesa === "" || telefone === "") {
+                erroMsg.style.display = 'block';
+                setTimeout(() => erroMsg.style.display = 'none', 3000);
+                return; // Para o código se a validação falhar
+            }
+
+            // 2. Preparação dos Dados para o PHP
+            const dados = new FormData();
+            dados.append('nome_cliente', nome);
+            dados.append('mesa_cliente', mesa);
+            dados.append('telefone_cliente', telefone);
+
+            // 3. Envio Assíncrono (FETCH) para o PHP
+            fetch('processar_cadastro.php', {
+                method: 'POST',
+                body: dados
+            })
+            .then(response => {
+                // Checa se a resposta HTTP foi bem-sucedida (status 200-299)
+                if (!response.ok) {
+                    // Lança um erro se o status HTTP não for OK
+                    return response.text().then(text => { throw new Error(text) });
+                }
+                return response.text();
+            })
+            .then(phpResponseText => {
+                // Se chegou aqui, o PHP inseriu o cliente com sucesso!
+
+                // Salvar dados no localStorage (sua lógica original)
+                 const idCliente = Number(phpResponseText);
+
+                const cliente = {
+                    id: idCliente,
+                    nome: nome,
+                    mesa: mesa,
+                    telefone: telefone
+                };
+
+                localStorage.setItem("clienteAtual", JSON.stringify(cliente));
+
+                window.location.href = "menu.html";
+            })
+            .catch(error => {
+                // Captura erros de rede ou erros lançados pelo PHP
+                console.error('Erro de sincronização com o banco:', error.message);
+                
+                // Exibe uma mensagem de erro na interface para o usuário
+                erroMsg.textContent = 'Falha ao conectar com o servidor! MySQL/PHP.';
+                erroMsg.style.display = 'block';
+                setTimeout(() => erroMsg.style.display = 'none', 5000);
+            });
+        }
+
+        // Permitir Enter para enviar
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') validarCadastro();
+        });
+    </script>
+</body>
+</html>

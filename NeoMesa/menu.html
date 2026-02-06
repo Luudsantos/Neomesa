@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rodízio Japonês - Pedido</title>
+    <link rel="stylesheet" href="menu.css"/>
+    
+    <style>
+        /* ESTILOS DE FUNDO E GERAIS */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: rgb(65, 59, 59); /* Fundo Preto */
+            color: white; /* Cor do texto principal em branco para contraste */
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: white; 
+        }
+        
+        /* Estilo para centralizar a logo */
+        .titulo-imagem {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        /* Estilo para o campo de pesquisa */
+        #pesquisa {
+            display: block;
+            margin: 0 auto 20px;
+            padding: 10px;
+            font-size: 16px;
+            width: 90%;
+            max-width: 300px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        #mensagem {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 20px;
+            color: red; 
+            font-size: 18px;
+        }
+
+        /* LAYOUT LADO A LADO DOS PRATOS */
+        .categoria {
+            width: 100%;
+            text-align: center;
+            margin: 30px 0 15px;
+            color: #cd5a13;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .pratos {
+            display: flex; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            gap: 15px; 
+        }
+        
+        .prato {
+            background-color: #333; 
+            color: white; 
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            padding: 15px;
+            width: 200px; /* Largura para caberem vários por linha */
+            text-align: center;
+        }
+        .prato img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .adicionar-pedido-btn {
+            margin-top: 10px;
+            padding: 8px 12px;
+            background-color: #cd5a13;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .adicionar-pedido-btn:hover {
+            background-color: #d81b60;
+        }
+       
+        #finalizar-pedido {
+            display: block;
+            margin: 30px auto;
+            padding: 12px 24px;
+            font-size: 16px;
+            background-color: #cd5a13;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        #finalizar-pedido:hover {
+            background-color: #d81b60;
+        }
+        .informacoes {
+            margin-top: 30px;
+            text-align: center;
+            background-color: #cd5a13;
+            color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        /* Estilos dos Modais */
+        .modal,
+        .modal-quantidade {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.8); 
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content,
+        .modal-quantidade-content {
+            background: #444; 
+            color: white; 
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 300px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            position: relative;
+        }
+        
+        /* NOVO: Botão X para fechar modal */
+        .btn-fechar-modal {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #D32F2F;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s;
+
+        }
+
+        .btn-fechar-modal:hover {
+    background-color: #b71c1c;
+        }
+        /* Botões do Modal de Confirmação */
+        .confirmar { 
+            background-color: #D32F2F; 
+            color: white;
+        }
+     
+        .excluir-pedido-btn { /* Excluir Tudo */
+            background-color: #D32F2F; /* Vermelho forte */
+            color: white;
+        }
+
+        /* Outros botões de modal */
+        .confirmar-qtd-btn {
+            background-color: #D32F2F;
+            color: white;
+        }
+        .cancelar-qtd-btn {
+            background-color: #9e9e9e;
+            color: white;
+        }
+        
+        input[type="number"], textarea {
+            background-color: #f0f0f0; 
+            color: black;
+        }
+        input[type="number"] {
+            width: 60px;
+            padding: 5px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        textarea {
+            width: 100%;
+            padding: 5px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+<script>
+let estoqueTemp = {};
+let pedidoItens = {};
+
+let modalQuantidade;
+let modalQuantidadeNome;
+let inputQuantidade;
+let observacoesInput;
+let modalConfirmacao;
+let resumoPedidoDiv;
+let mensagemDiv;
+let carrinhoFlutuante;
+let itemSelecionado = null;
+
+</script>
+
+<script>
+    // Recupera dados do cliente
+const clienteAtual = JSON.parse(localStorage.getItem('clienteAtual'));
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const nome = localStorage.getItem("cliente_nome");
+        const mesa = localStorage.getItem("cliente_mesa");
+        const tel = localStorage.getItem("cliente_telefone");
+
+        if (nome && mesa && tel) {
+            const saudacao = document.createElement('p');
+            saudacao.style.textAlign = "center";
+            saudacao.style.fontSize = "1em";
+            saudacao.style.color = "#cd5a13";
+            saudacao.innerHTML = `<strong>Olá, ${nome} - Mesa ${mesa} | Tel: ${tel}</strong>`;
+            document.body.insertBefore(saudacao, document.body.children[3]);
+        }
+   const clienteAtual = JSON.parse(localStorage.getItem('clienteAtual'));
+
+if (!clienteAtual) {
+    alert("Dados do cliente não encontrados. Volte para a tela de cadastro.");
+    window.location.href = "cadastro.html";
+}
+
+   });
+</script>
+
+    <div id="carrinho-flutuante" style="display: none; position: fixed; top: 15px; right: 15px; background-color: #cd5a13; border-radius: 50%; padding: 10px; cursor: pointer; z-index: 999; align-items: center; justify-content: center; width: 50px; height: 50px;">
+        <span id="contador-carrinho" style="position: absolute; top: 0; right: 0; background-color: #D32F2F; color: white; border-radius: 50%; padding: 2px 6px; font-size: 12px; font-weight: bold;">0</span>
+        <img src="imagens/carrinho.png" alt="Carrinho de Pedidos" style="width: 30px; height: 30px;">
+    </div>
+    
+    <div class="titulo-imagem">
+        <img src="imagens/logo.png" alt= "Banner do Rodízio Japonês" class="logo-okami">
+    </div>"
+    <h1>Seja bem vindo! 🍣</h1>
+    <p style="text-align: center; font-size: 1.2em; color: #cd5a13; font-weight: bold;">
+        Preço Único do Rodízio: R$ 179.90
+    </p>
+
+    <input type="text" id="pesquisa" placeholder="Pesquisar prato...">
+
+    <p style="text-align: center; font-size: 1.0em; margin-bottom: 20px;">
+        Explore as delícias do nosso cardápio e monte seu pedido. É só clicar em "Adicionar" e escolher a quantidade.
+    </p>
+
+    <div id="mensagem"></div>
+
+    <div class="menu-section">
+        <div class="categoria">Pratos Principais</div>
+        <div class="pratos" id="pratos-container">
+        </div>
+    </div>
+
+    <div class="menu-section">
+        <div class="categoria">Bebidas</div>
+        <div class="pratos" id="bebidas-container">
+        </div>
+    </div>
+
+    <div class="menu-section">
+        <div class="categoria">Sobremesas</div>
+        <div class="pratos" id="sobremesas-container"></div>
+    </div>        
+
+    <div id="modal-quantidade" class="modal-quantidade">
+        <div class="modal-quantidade-content">
+            <h3 id="modal-quantidade-nome">Quantidade de:</h3>
+            <input type="number" id="input-quantidade" min="1" value="1">
+            <br>
+            <label for="observacoes">Observações:</label><br>
+            <textarea id="observacoes" rows="3" placeholder="Alguma observação?"></textarea>
+            <br>
+            <button class="confirmar-qtd-btn">Confirmar</button>
+            <button class="cancelar-qtd-btn">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <button class="btn-fechar-modal" id="btn-fechar-resumo">X</button>
+            <h2>Resumo do Pedido</h2>
+            <div id="resumo-pedido"></div>
+            <button class="confirmar">Confirmar Pedido</button>
+            <button class="excluir-pedido-btn">Excluir Tudo</button>
+
+        </div>
+    </div>
+
+    <div class="informacoes">
+        <div class="logo-container">
+            <img src="imagens/logo NeoMesa.png" alt="logo da empresa" id="logo-empresa" style="width:100px;height:100px;">
+        </div>
+        <div class="info-texto">
+            <p><strong>Endereço:</strong> Avenida Deputado Jamel Cecilio, 2370 - Jardim Goias - Goiânia/GO</p>
+            <p><strong>Horário:</strong> Segunda a Sexta, 11h às 22h | Sábado e Domingo, 12h às 23h</p>
+        </div>
+    </div>
+
+<script>
+function inicializarEventosDeClique() {
+    const botoes = document.querySelectorAll(".adicionar-pedido-btn");
+
+    botoes.forEach(botao => {
+        botao.addEventListener("click", function () {
+            const card = this.closest('.prato');
+
+            const id = card.dataset.id;
+            const nome = card.dataset.nome;
+
+            // estoque acabou? não abre modal
+            if (estoqueTemp[id] <= 0) return;
+
+            itemSelecionado = {
+                id: id,
+                nome: nome,
+                card: card
+            };
+
+            modalQuantidadeNome.textContent = `Quantidade de ${nome}:`;
+            inputQuantidade.value = 1;
+            observacoesInput.value = "";
+            modalQuantidade.style.display = "flex";
+        });
+    });
+}
+</script>
+
+<script>
+async function carregarProdutos() {
+    try {
+        const response = await fetch("carregar_produtos.php");
+        const data = await response.json();
+
+        if (data.status !== "success") {
+            console.error("Erro ao carregar produtos:", data.mensagem);
+            return;
+        }
+
+        const produtos = data.produtos;
+
+        // Containers do menu
+        const pratosContainer = document.getElementById("pratos-container");
+        const bebidasContainer = document.getElementById("bebidas-container");
+        const sobremesasContainer = document.getElementById("sobremesas-container");
+
+        produtos.forEach(produto => {
+
+            // salva o estoque em memória
+            estoqueTemp[produto.ID_produto] = produto.Estoque;
+
+            // Criar card mantendo MESMO layout
+            const card = document.createElement("div");
+            card.classList.add("prato");
+            card.dataset.id = produto.ID_produto;
+            card.dataset.nome = produto.Nome_produto;
+            card.dataset.estoque = produto.Estoque;
+            card.dataset.imagem = produto.Imagem;
+            card.dataset.esgotado = produto.ImagemEsgotado;
+
+            // Qual imagem usar?
+            const imagem = produto.Estoque > 0 ? produto.Imagem : produto.ImagemEsgotado;
+
+            card.innerHTML = `
+                <img src="imagens/${imagem}" alt="${produto.Nome_produto}">
+                <h3>${produto.Nome_produto}</h3>
+                <p class="descricao-prato">Clique para adicionar ao pedido.</p>
+                <button class="adicionar-pedido-btn">
+                    ${produto.Estoque > 0 ? "Adicionar" : "Indisponível"}
+                </button>
+            `;
+
+            // Se estiver esgotado → desactivar botão
+            if (produto.Estoque == 0) {
+                card.querySelector("button").disabled = true;
+                card.querySelector("button").style.background = "#777";
+            }
+
+       // Inserir card no container da categoria correta
+            const categoria = produto.Categoria.trim();
+
+            if (categoria === "Pratos Principais") {
+                pratosContainer.appendChild(card);
+
+            } else if (categoria === "Bebidas") {
+                bebidasContainer.appendChild(card);
+
+            } else if (categoria === "Sobremesas") {
+                sobremesasContainer.appendChild(card);
+            }
+
+
+        // Reativar eventos já existentes no menu
+        inicializarEventosDeClique();
+
+    } catch (error) {
+        console.error("Erro ao carregar produtos:", error);
+    }
+}
+</script>    
+
+<script>
+function atualizarEstoqueVisual(card) {
+    const id = card.dataset.id;
+    const estoque = estoqueTemp[id];
+    const botao = card.querySelector("button");
+    const img = card.querySelector("img");
+
+    if (estoque <= 0) {
+        // trocar para imagem de esgotado
+        img.src = "imagens/" + card.dataset.esgotado;
+        botao.textContent = "Indisponível";
+        botao.disabled = true;
+        botao.style.background = "#777";
+    } else {
+        // restaurar imagem normal
+        img.src = "imagens/" + card.dataset.imagem;
+        botao.textContent = "Adicionar";
+        botao.disabled = false;
+        botao.style.background = "#cd5a13";
+    }
+}
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        carregarProdutos();
+        modalQuantidade = document.getElementById('modal-quantidade');
+        modalQuantidadeNome = document.getElementById('modal-quantidade-nome');
+        inputQuantidade = document.getElementById('input-quantidade');
+        observacoesInput = document.getElementById('observacoes');
+        modalConfirmacao = document.getElementById('modal');
+        resumoPedidoDiv = document.getElementById('resumo-pedido');
+        mensagemDiv = document.getElementById('mensagem');
+        const campoPesquisaInput = document.getElementById('pesquisa');
+        campoPesquisaInput.addEventListener("input", filtrarPratos);
+
+        
+        carrinhoFlutuante = document.getElementById('carrinho-flutuante');
+        const btnFecharResumo = document.getElementById('btn-fechar-resumo');
+
+        // === BOTÕES DO MODAL DE QUANTIDADE ===
+        const btnConfirmarQtd = document.querySelector(".confirmar-qtd-btn");
+        const btnCancelarQtd = document.querySelector(".cancelar-qtd-btn");
+
+        if (btnConfirmarQtd)
+            btnConfirmarQtd.addEventListener("click", adicionarQuantidade);
+
+        if (btnCancelarQtd)
+            btnCancelarQtd.addEventListener("click", fecharModalQuantidade);
+
+        // === EVENTO DO CARRINHO FLUTUANTE ===
+        if (carrinhoFlutuante)
+            carrinhoFlutuante.addEventListener("click", function () {
+                enviarPedido();      // cria/atualiza o resumo
+                modalConfirmacao.style.display = "flex";  // abre o modal
+            });
+ 
+        // === EVENTO DO BOTÃO "CONFIRMAR PEDIDO" ===
+        const btnConfirmar = document.querySelector(".confirmar");
+        if (btnConfirmar)
+            btnConfirmar.addEventListener("click", confirmarPedido);
+
+        // === EVENTO DO BOTÃO "EXCLUIR TUDO" ===
+        const btnExcluirTudo = document.querySelector(".excluir-pedido-btn");
+        if (btnExcluirTudo)
+            btnExcluirTudo.addEventListener("click", excluirPedidoCompleto);
+
+
+    if (btnFecharResumo) btnFecharResumo.addEventListener('click', fecharModal);
+
+        // Funções Auxiliares
+        function atualizarContadorCarrinho() {
+            const contador = document.getElementById('contador-carrinho');
+            let totalItens = 0;
+            for (const item in pedidoItens) {
+                totalItens += pedidoItens[item].quantidade; 
+            }
+            contador.textContent = totalItens;
+            carrinhoFlutuante.style.display = totalItens > 0 ? 'flex' : 'none';
+        }
+
+        function fecharModal() {
+            modalConfirmacao.style.display = 'none';
+        }
+        
+        function fecharModalQuantidade() {
+            modalQuantidade.style.display = 'none';
+            itemSelecionado = null;
+        }
+
+
+        // NOVO: Função para remover um item específico do resumo
+        function removerItemIndividual(id) {
+            if (!pedidoItens[id]) return;
+
+            // devolver estoque
+            estoqueTemp[id] += pedidoItens[id].quantidade;
+
+            // atualizar card visual
+            const card = document.querySelector(`.prato[data-id="${id}"]`);
+            if (card) atualizarEstoqueVisual(card);
+
+            delete pedidoItens[id];
+
+            enviarPedido();
+            atualizarContadorCarrinho();
+        }
+
+        // NOVO: Função para editar um item
+        function editarItemIndividual(id) {
+            const item = pedidoItens[id];
+            if (!item) return;
+
+            fecharModal();
+
+            const card = document.querySelector(`.prato[data-id="${id}"]`);
+
+            // devolver estoque do item atual
+            estoqueTemp[id] += item.quantidade;
+            atualizarEstoqueVisual(card);
+
+            // remover do carrinho para substituir depois
+            delete pedidoItens[id];
+
+            // preparar modal
+            itemSelecionado = { id: id, nome: item.nome, card: card };
+
+            modalQuantidadeNome.textContent = `Editar ${item.nome}:`;
+            inputQuantidade.value = item.quantidade;
+            observacoesInput.value = "";
+
+            modalQuantidade.style.display = "flex";
+        }
+
+        // Funções de Ação Principal
+        function filtrarPratos() {
+            const pesquisa = campoPesquisaInput.value.toLowerCase();
+            const pratosDiv = document.querySelectorAll('.prato'); // ← pegar pratos ATUAIS
+            let algumVisivel = false;
+
+            pratosDiv.forEach(prato => {
+                const nomePrato = prato.querySelector('h3').textContent.toLowerCase();
+                if (nomePrato.includes(pesquisa)) {
+                    prato.style.display = 'block';
+                    algumVisivel = true;
+                } else {
+                    prato.style.display = 'none';
+                }
+            });
+
+            mensagemDiv.textContent = algumVisivel ? "" : "Nenhum item encontrado.";
+            mensagemDiv.style.color = "red";
+        }
+
+        function adicionarQuantidade() {
+            if (!itemSelecionado) return;
+
+            const qtd = parseInt(inputQuantidade.value);
+            const obs = observacoesInput.value.trim();
+            const id = itemSelecionado.id;
+            const nome = itemSelecionado.nome;
+            const card = itemSelecionado.card;
+
+            // NÃO permitir ultrapassar estoque
+            if (qtd > estoqueTemp[id]) {
+                alert(`Estoque disponível: ${estoqueTemp[id]}`);
+                return;
+            }
+
+            // diminuir estoque temporário
+            estoqueTemp[id] -= qtd;
+
+            // atualizar visual se estoque acabar
+            atualizarEstoqueVisual(card);
+
+            // adicionar ao carrinho (agora usando ID)
+            if (!pedidoItens[id]) {
+                pedidoItens[id] = {
+                    nome: nome,
+                    quantidade: 0,
+                    observacoes: []
+                };
+            }
+
+            pedidoItens[id].quantidade += qtd;
+            if (obs) pedidoItens[id].observacoes.push(obs);
+
+            mensagemDiv.textContent = `Item "${nome}" adicionado!`;
+            mensagemDiv.style.color = "green";
+
+            fecharModalQuantidade();
+            atualizarContadorCarrinho();
+        }
+        
+        function enviarPedido() {
+            resumoPedidoDiv.innerHTML = '';
+            
+            const resumoTitle = document.createElement('h3');
+            resumoTitle.textContent = "Itens do Pedido:";
+            resumoPedidoDiv.appendChild(resumoTitle);
+            
+            if (Object.keys(pedidoItens).length === 0) {
+                mensagemDiv.textContent = 'Seu carrinho está vazio. Adicione itens ao pedido.';
+                mensagemDiv.style.color = 'red';
+                modalConfirmacao.style.display = 'none'; 
+                return;
+            }
+
+            for (const item in pedidoItens) {
+                const detalhesItem = pedidoItens[item];
+                const itemContainer = document.createElement('div');
+                itemContainer.style.marginBottom = '10px';
+                itemContainer.style.display = 'flex';
+                itemContainer.style.justifyContent = 'space-between';
+                itemContainer.style.alignItems = 'flex-start';
+                
+                const itemResumo = document.createElement('p');
+                itemResumo.style.width = 'calc(100% - 70px)'; 
+                itemResumo.style.margin = '0';
+                
+                itemResumo.innerHTML = `<strong>${detalhesItem.nome}:</strong> ${detalhesItem.quantidade}`;
+                if (detalhesItem.observacoes.length > 0) {
+                    itemResumo.innerHTML += `<br><small>Obs: ${detalhesItem.observacoes.join('; ')}</small>`;
+                }
+                
+                const botoesAcao = document.createElement('div');
+                botoesAcao.style.display = 'flex';
+                botoesAcao.style.gap = '5px';
+                
+                // Botão de Editar
+                const btnEditar = document.createElement('button');
+                btnEditar.textContent = 'Editar';
+                btnEditar.style.backgroundColor = '#2196f3';
+                btnEditar.style.color = 'white';
+                btnEditar.style.padding = '4px 6px';
+                btnEditar.style.borderRadius = '4px';
+                btnEditar.style.fontSize = '12px';
+                btnEditar.onclick = () => editarItemIndividual(Number(item));
+                
+                // Botão de Excluir
+                const btnExcluir = document.createElement('button');
+                btnExcluir.textContent = 'X';
+                btnExcluir.style.backgroundColor = '#D32F2F';
+                btnExcluir.style.color = 'white';
+                btnExcluir.style.padding = '4px 6px';
+                btnExcluir.style.borderRadius = '4px';
+                btnExcluir.style.fontSize = '12px';
+                btnExcluir.onclick = () => removerItemIndividual(Number(item));
+                
+                botoesAcao.appendChild(btnEditar);
+                botoesAcao.appendChild(btnExcluir);
+
+                itemContainer.appendChild(itemResumo);
+                itemContainer.appendChild(botoesAcao);
+
+                resumoPedidoDiv.appendChild(itemContainer);
+                resumoPedidoDiv.appendChild(document.createElement('hr')); 
+            }
+
+            mensagemDiv.textContent = 'Confirme seu pedido:';
+            mensagemDiv.style.color = 'orange';
+            modalConfirmacao.style.display = 'flex';
+        }
+
+        async function confirmarPedido() {
+
+            if (!clienteAtual) {
+                alert("Dados do cliente não encontrados. Volte para a tela de cadastro.");
+                return;
+            }
+
+            // Montar array dos itens no formato exigido pela API PHP
+            const itensArray = Object.entries(pedidoItens).map(([id, item]) => ({
+                id_produto: Number(id),
+                quantidade: item.quantidade,
+                observacoes: item.observacoes.join("; ")
+            }));
+
+            const payload = {
+                id_cliente: Number(clienteAtual.id),
+                mesa_cliente: Number(clienteAtual.mesa),
+                itens: itensArray
+            };
+
+            try {
+                const response = await fetch("processar_pedido.php", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (data.status === "success") {
+                    mensagemDiv.textContent = "Pedido enviado com sucesso! Comanda Nº " + data.id_comanda;
+                    mensagemDiv.style.color = "green";
+
+                    pedidoItens = {}; // limpar carrinho
+                    atualizarContadorCarrinho();
+                    fecharModal();
+
+                } else {
+                    mensagemDiv.textContent = "Erro: " + data.message;
+                    mensagemDiv.style.color = "red";
+                }
+
+            } catch (error) {
+                console.error("Erro ao enviar pedido:", error);
+                mensagemDiv.textContent = "Falha na comunicação com o servidor.";
+                mensagemDiv.style.color = "red";
+            }
+        }
+
+        
+        function excluirPedidoCompleto() {
+
+            //devolver o estoque de TODOS os itens antes de apagar o carrinho
+            for (const id in pedidoItens) {
+                const item = pedidoItens[id];
+
+                estoqueTemp[id] += item.quantidade;
+
+                //atualizar o visual do card
+                const card = document.querySelector(`.prato[data-id="${id}"]`);
+                if (card) atualizarEstoqueVisual(card);
+            }
+
+            //limpar carrinho completamente
+            pedidoItens = {};
+
+            fecharModal();
+            mensagemDiv.textContent = 'Pedido excluído por completo. Seu carrinho está vazio.';
+            mensagemDiv.style.color = 'red';
+
+            atualizarContadorCarrinho();
+        }   
+    });
+</script>
+
+</body>
+</html>

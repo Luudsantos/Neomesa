@@ -1,0 +1,101 @@
+/* Logo fixa no canto da tela */
+.logo-canto {
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+    z-index: 10000;
+}
+
+.logo-canto img {
+    height: 70px;
+    width: auto;
+    opacity: 0.8;
+}
+
+/* Logo do rodapé */
+.footer-logo img {
+    height: 70px;
+    width: auto;
+    max-width: 140px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+    transition: transform 0.3s ease;
+}
+
+.footer-logo img:hover {
+    transform: scale(1.05);
+}
+
+.logo-empresa {
+    width: 200px;
+    height: auto;
+}
+
+/* --- ESTILOS CORRIGIDOS E CONSOLIDADOS --- */
+
+/* CORREÇÃO 1: Fundo preto para o BODY e cor do texto */
+body {
+    font-family: Arial, sans-serif;
+    background-color: black; /* Fundo Preto */
+    color: white; /* Cor do texto padrão para branco */
+    padding: 20px;
+}
+
+/* Logo principal do topo */
+.logo-okami {
+    width: 300px;  /* AJUSTE A LARGURA DA SUA LOGO AQUI */
+    height: auto;
+    display: block; 
+    margin: 0 auto;
+}
+
+/* CORREÇÃO 2: Pratos em COLUNA (um abaixo do outro) */
+.pratos {
+    /* Não usar display: flex */
+    display: block; 
+    margin: 0 auto; 
+    text-align: center; /* Centraliza os pratos */
+}
+
+.prato {
+    /* O estilo .prato deve ser ajustado para ocupar a largura total do container */
+    background-color: #333; /* Fundo escuro para os cards dos pratos */
+    color: white; /* Texto dos cards branco */
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    padding: 15px;
+    
+    /* MUDANÇA PRINCIPAL: Ocupa a largura e centraliza */
+    width: 90%; 
+    max-width: 400px; 
+    margin: 15px auto; /* Adiciona margem em cima/embaixo e centraliza */
+    
+    text-align: center;
+    display: block; /* Garante que o prato se comporte como um bloco */
+}
+
+/* --- Estilo do Carrinho Flutuante (MANTIDO) --- */
+#carrinho-flutuante {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 999;
+    cursor: pointer;
+    background-color: #cd5a13;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 5px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+#carrinho-flutuante:hover {
+    background-color: #d81b60;
+}
+
+#contador-carrinho {
+    font-size: 1.1em;
+    font-weight: bold;
+}
